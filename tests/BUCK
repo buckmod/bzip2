@@ -1,0 +1,25 @@
+cxx_binary(
+    name = "bzip2",
+    srcs = ["//:source[bzip2.c]"],
+    preprocessor_flags = ["-D_FILE_OFFSET_BITS=64"],
+    deps = ["//:bzip2"],
+)
+
+# Match the six compress/decompress comparisons in the upstream Makefile.
+[
+    sh_test(
+        name = "sample{}_{}".format(i, mode),
+        test = "compare.sh",
+        args = [
+            "$(location :bzip2)",
+            flag,
+            "$(location //:source[sample{}.{}])".format(i, source),
+            "$(location //:source[sample{}.{}])".format(i, reference),
+        ],
+    )
+    for i in [1, 2, 3]
+    for mode, flag, source, reference in [
+        ("encode", "-" + str(i), "ref", "bz2"),
+        ("decode", "-ds" if i == 3 else "-d", "bz2", "ref"),
+    ]
+]
